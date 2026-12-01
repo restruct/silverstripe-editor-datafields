@@ -40,17 +40,13 @@ class HTMLEditorConfigHelper extends TinyMCEConfig
     {
         $jsUrl = ModuleResourceLoader::singleton()
             ->resolveURL('restruct/silverstripe-editor-datafields:/client/js/datafields.js');
-//        die($jsUrl);
         HtmlEditorConfig::get($configName)
             ->enablePlugins(
                 array(
                     'noneditable',
-//                    'datafields' => sprintf('../../../%s/js/datafields_editorplugin.js', DATAFIELDS_DIR),
-//                    'datafields' => sprintf('../../../%s/js/datafields.js', DATAFIELDS_DIR),
                     'datafields' => $jsUrl,
                 ))
             ->addButtonsToLine(2, [ 'datafields' ])
-//            ->setOption('extended_valid_elements', 'strong[contenteditable]')
         ;
     }
 
@@ -58,17 +54,13 @@ class HTMLEditorConfigHelper extends TinyMCEConfig
     {
         $jsUrl = ModuleResourceLoader::singleton()
             ->resolveURL('restruct/silverstripe-editor-datafields:/client/js/mergetags.js');
-//        die($jsUrl);
         HtmlEditorConfig::get($configName)
             ->enablePlugins(
                 array(
                     'noneditable',
-//                    'datafields' => sprintf('../../../%s/js/datafields_editorplugin.js', DATAFIELDS_DIR),
-//                    'datafields' => sprintf('../../../%s/js/datafields.js', DATAFIELDS_DIR),
                     'mergetags' => $jsUrl,
                 ))
             ->addButtonsToLine(2, [ 'mergetags' ])
-//            ->setOption('extended_valid_elements', 'strong[contenteditable]')
         ;
     }
 

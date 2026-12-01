@@ -16,7 +16,6 @@
 var datafields_editorplugin = {
 
     editor : null,
-    //$self : null,
     $form : null,
 
     info : {
@@ -44,7 +43,6 @@ var datafields_editorplugin = {
         } else { // else: get tokens from general config
             this.tokens = editor.getParam('datafields',[]);
         }
-        // console.log(this.tokens);
 
         // Some fixing & add to dropdown array
         for(var i=this.tokens.length-1; i>=0; i--) {
@@ -81,7 +79,6 @@ var datafields_editorplugin = {
                 $input.on('change blur', function(e){
                     // use timeout for datepicker, as we have no events to subscribe to and blur happens before date update... (Grm&%$#!)
                     if(jQuery(this).hasClass('hasDatepicker')){
-                        // console.log('datepicker-timeout');
                         window.setTimeout(function () {
                             self.updateDynamicValues();
                             self.refreshEditorContents();
@@ -131,8 +128,6 @@ var datafields_editorplugin = {
         // on mouseup, keyup, keydown, click
         if(editor.on) { // (only for newer TinyMCEs)
             editor.on('dblclick', function (e) {
-                // var isDataFieldAndSelected = ( jQuery(e.target).data('datafield') );
-                // console.log(jQuery(e.target).data('mce-selected'));
                 if (jQuery(e.target).data('datafield')) {
                     var make_editable = confirm("Are you sure you want to make this text editable? " +
                         "(It will no longer be auto-updated/replaced with content)");
@@ -153,25 +148,15 @@ var datafields_editorplugin = {
 
     // dynamicTokenMap contains a list mapping tokens (in-content) to inputnames, like { field:"Correspondence_Sender.Name", inputname:"Correspondence_SenderID" }
     updateDynamicValues: function(){
-        // var $el = jQuery(input);
-        // // find token to map this input's value to
-        // if(!mapToToken) mapToToken = $el.data('datafields-dynamic-maptotoken');
-        // // if not set, try & get value to display from element
-        // if(!textOrVal) textOrVal = $el.data('datafields-dynamic-textorval');
-        // if(!textOrVal) textOrVal = 'val'; // falback to val
-        // var FormVals = this.$form.serialize();
-// console.log(this.dynamicTokenMap);
         // loop over all dynamic inputs:
         for(var j in this.dynamicTokenMap){
             var $dynInput = jQuery('[name="'+ this.dynamicTokenMap[j].inputname +'"]');
-// console.log(this.dynamicTokenMap[j].inputname);
             if($dynInput.length){ // if input found in dynamicTokenMap
 
                 // update token value
                 for(var i in this.tokens){ // find token
 
                     if(this.tokens[i].field == $dynInput.data('datafields-dynamic-maptotoken')) {
-                        // console.log(this.tokens[i].field);
                         // get input value element (switch per input type and property to display)
                         var value = '';
                         var displayvaluemap = null;
@@ -184,9 +169,7 @@ var datafields_editorplugin = {
                                 displayvaluemap = $dynInput.data('datafields-dynamic-displayvaluemap');
                                 value = displayvaluemap[$dynInput.find('option:selected').val()];
                                 // additional option: get value from different field for selected option;
-                                // console.log(value);
                                 if(value && value.substring(0, 14) == '#altFieldName#'){
-                                    // console.log('[name="'+ value.replace('#altFieldName#','') +'"]');
                                     var $altField = jQuery('[name="'+ value.replace('#altFieldName#','') +'"]');
                                     if($altField.length){ value = $altField.val(); }
                                 }
@@ -195,7 +178,6 @@ var datafields_editorplugin = {
                             value = $dynInput.val();
                             // may be a datepicker (extra listener on the 'originalName+Visible' field setup around line 76)
                             if($dynInput.datepicker){
-                                // value = $dynInput.datepicker("getDate"); // gets UTF string
                                 // get 'Visible' input's data for datepicker (.hasDatepicker only gets applied after the first time the datepicker was opened)
                                 var visibleInput = jQuery('input.date[name=' + $dynInput.attr('name') + 'Visible]');
                                 if(visibleInput.length){
@@ -223,58 +205,40 @@ var datafields_editorplugin = {
         for (edID in tinyMCE.editors){ // HACK to update multiple editors on same page (apparently TinyMCE shares config & modules for multiple areas)
             tinyMCE.editors[edID].setContent( this.fromSrc(tinyMCE.editors[edID].getContent()) );
         }
-        //this.editor.setContent( this.fromSrc(this.editor.getContent()) );
-        //console.log(this.tokens[4].value);
     },
 
     // WYSIWYG -> source: Substitutes the placeholders with the tokens
     toSrc : function(source){
-        // console.log('to '+this.info.version);
         source = source.split(/<br\s*[\/]?>/gi).join('|*BRK*|'); // remove <br>'s (allow multi-line datafield values without breaking the regex)
-        // source = source.split(/<a/gi).join('|*OPEN*|a'); // remove <a's (allow multi-line datafield values without breaking the regex)
-        // source = source.split(/<\/a/gi).join('|*CLOSE*|a'); // remove </a's (allow multi-line datafield values without breaking the regex)
         var i,re;
         for(i=this.tokens.length-1; i>=0; i--) {
             //substitutes the placeholders with the tokens
-            //var re_str = '\<(span|strong)[^\\>]+data-datafield="'+this.tokens[i].field.replace('(','\(').replace(')','\)')+'"[^\\>]?\>[^\\<]*\<\/(span|strong)>';
 
             // There may be breaks inside the span... (changed [^\\<]* into .*)
-            // var re_str = '\<(span|strong)[^\\>]+data-datafield="'+this.tokens[i].field.replace('(','\(').replace(')','\)')+'"[^\\>]?\>[^\\<]*\<\/(span|strong)>';
-            // var re_str = '\<(span|strong)[^\\>]+data-datafield="'+this.tokens[i].field.replace('(','\(').replace(')','\)')+'"[^\\>]?\>((?!(\<\/s)).)*\<\/(span|strong)>';
             var re_str = '\<(span|strong)[^\\>]+class="mceNonEditable" data-datafield="'
                 +this.tokens[i].field
                     .replace('[','\[').replace(']','\]')
                     .replace('(','\(').replace(')','\)')
                 +'"[^\\>]?\>((?!(\<\/s)).)*\<\/(span|strong)>';
             re = new RegExp(re_str, 'gi');
-            // console.log(re_str);
             source = source.replace(re, '{$'+this.tokens[i].field+'}');
-
-            // // Breaky breaky
-            // source.split('<span')
 
         }
         source = source.split('|*BRK*|').join('<br />'); // restore breaks
-        // source = source.split('|*OPEN*|a').join('<a'); // restore breaks
-        // source = source.split('|*CLOSE*|a').join('</a'); // restore breaks
         return source;
     },
 
     // source -> WYSIWYG: Substitutes the tokens with the placeholders.
     fromSrc : function(source){
-        // console.log('from '+this.info.version);
-        // console.log(this.tokens);
         var i,re;
         for(i=this.tokens.length-1; i>=0; i--) {
             // class="mceNonEditable" / contenteditable="false"
-            // var re_str = '\{\\$'+this.tokens[i].field.replace('(','\\(').replace(')','\\)')+'(?![^\\<\\>]*\\>)\}';
             var re_str = '\{\\$'+this.tokens[i].field
                 .replace('[','\\[').replace(']','\\]')
                 .replace('(','\\(').replace(')','\\)')
                 +'(?![^\\<\\>]*\\>)\}';
             re = new RegExp(re_str, 'gi');
             var tokenValue = String(this.tokens[i].value).replace(/(?:\r\n|\r|\n)/g, '<br>'); // insert breaks instead of newlines
-            // console.log(tokenValue);
             source = source.replace(re, // contenteditable="false"
                 '<span class="mceNonEditable" data-datafield="'+this.tokens[i].field+'">'+tokenValue+'</span>');
         }
@@ -286,7 +250,6 @@ var datafields_editorplugin = {
 //
 // TinyMCE plugin definitions
 //
-// console.log('LOADED');
 (function() {
     if (typeof tinymce !== 'undefined') {
 
@@ -304,23 +267,19 @@ var datafields_editorplugin = {
                     datafields_editorplugin.init(editor);
                     // Listeners
                     editor.onBeforeSetContent.add( function(ed, e) {
-                        //console.log('onbeforeset');
                         e.content = datafields_editorplugin.fromSrc(e.content);
                     } );
                     editor.onPostProcess.add( function(ed, e) {
-                        //console.log('to');
                         e.content = datafields_editorplugin.toSrc(e.content);
                     } );
                 },
                 createControl : function (n, cm) {
                     // add to menu (only if not in front-end modus ('disable-dropdown')) (leave that for the MCEv4 version)
-                    //if( jQuery(editor.getElement()).data('datafields-showdropdown') == false) { return; }
                     if (n == 'datafields') {
                         var datafields_drd = cm.createListBox('datafields', {
                             title: 'Data fields',
                             onselect: function (v) { //(extra space to be able to type after the 'noneditable' element inserted
                                 tinyMCE.activeEditor.selection.setContent(datafields_editorplugin.fromSrc('{$'+v+'}'));
-                                // tinyMCE.activeEditor.selection.setContent('{$'+v+'}');
                             }
                         });
                         // insert options
@@ -355,18 +314,14 @@ var datafields_editorplugin = {
                 });
 
                 // add to menu (only if not in front-end modus ('disable-dropdown')) -> disabled
-                // if( ! jQuery(editor.getElement()).data('datafields-showdropdown') == false) {
                     editor.addButton('datafields', {
                         text: 'Data fields',
                         type: 'listbox',
                         values: datafields_editorplugin.tokens,
                         onselect: function (e) {
-                            // editor.insertContent('$'+e.control.settings.field);
-                            //console.log(e);
                             tinyMCE.activeEditor.selection.setContent(datafields_editorplugin.fromSrc('{$' + e.control.settings.field + '}'));
                         }
                     });
-                // }
 
             });
 

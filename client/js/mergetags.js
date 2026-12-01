@@ -28,20 +28,6 @@ var mergetags_editorplugin = {
     test : [
         { text_1: 'Headings', disabled234: true },
             { text: 'Heading 1', value: 'h1' },
-    //         { text: 'Heading 2', value: 'h2' },
-    //         { text: 'Heading 3', value: 'h3' },
-    //         { text: 'Heading 4', value: 'h4' },
-    //         { text: 'Heading 5', value: 'h5' },
-    //         { text: 'Heading 6', value: 'h6' },
-    //     { text: 'Inline', menu: [
-    //         { title: 'Bold', format: 'bold' },
-    //         { title: 'Italic', format: 'italic' },
-    //         { title: 'Underline', format: 'underline' },
-    //         { title: 'Strikethrough', format: 'strikethrough' },
-    //         { title: 'Superscript', format: 'superscript' },
-    //         { title: 'Subscript', format: 'subscript' },
-    //         { title: 'Code', format: 'code' }
-    //     ]}
     ],
 
     init : function(editor){
@@ -58,7 +44,6 @@ var mergetags_editorplugin = {
         }
 
         // duplicate tag & label to text & value for tinyMCE dropdown
-        // for(var i=this.mergetags.length-1; i>=0; i--) {
         var curOptHolder = this.mergetagDropdownItems;
         for(var i=0; i<this.mergetags.length; i++) {
             // insert menus if defined...
@@ -66,7 +51,6 @@ var mergetags_editorplugin = {
                 this.mergetagDropdownItems.push({
                     text: this.mergetags[i].label,
                     disabled: this.mergetags[i].disabled,
-                    // group: true,
                     'menu': [],
                 });
                 curOptHolder = this.mergetagDropdownItems[ this.mergetagDropdownItems.length -1 ].menu;
