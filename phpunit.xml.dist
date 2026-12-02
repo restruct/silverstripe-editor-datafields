@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- For running the suite from a host project that requires this module (see README "Tests"). The browser
+     specs under tests/browser are Playwright, not PHPUnit. -->
+<phpunit bootstrap="vendor/silverstripe/framework/tests/bootstrap.php" colors="true"
+         failOnWarning="true" failOnEmptyTestSuite="true">
+    <testsuites>
+        <testsuite name="editor-datafields">
+            <directory>vendor/restruct/silverstripe-editor-datafields/tests</directory>
+            <exclude>vendor/restruct/silverstripe-editor-datafields/tests/browser</exclude>
+        </testsuite>
+    </testsuites>
+</phpunit>

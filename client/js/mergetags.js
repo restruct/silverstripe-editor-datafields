@@ -2,134 +2,113 @@
  TinyMCE mergetags editor plugin (for SilverStripe)
  license: http://www.opensource.org/licenses/mit-license.php
 
- TineMCE 'mergetags' should be declared as an array of objects.
+ For TinyMCE 6 (Silverstripe 5 and 6); 1.x (TinyMCE 3 and 4) is maintained on branch v1.
+
+ TineMCE 'mergetags' should be declared as an array of objects (or per editor in a data-mergetags attribute).
  Each object can have the following properties:
  tag	Tag field name + fallback(s) (after |, first returning value will be used) (eg '{$Recipient.FirstName|there}')
  label	[optional] The name of this tag in the insert-dropdown (eg 'Recipient firstname')
+ menu	[optional] true: start a sub-menu titled 'label'; the entries after it go into that sub-menu
+ disabled	[optional] true: show the entry greyed out
  */
 
-// General plugin definition object/methods
-var mergetags_editorplugin = {
-
-    editor : null,
-    $form : null,
-
-    info : {
-        longname : 'Mergetags',
-        author : 'Restruct',
-        authorurl : 'http://restruct.nl',
-        infourl : 'http://restruct.nl/',
-        version : "1.0"
-    },
-
-    // mergetags
-    mergetags : [],
-    mergetagDropdownItems : [],
-    test : [
-        { text_1: 'Headings', disabled234: true },
-            { text: 'Heading 1', value: 'h1' },
-    ],
-
-    init : function(editor){
-
-        // save some references
-        var self = this;
-        this.editor = editor;
-
-        // Get mergetags / prepare the menu list to be used in addButton() and addMenuItem()
-        if(jQuery && jQuery(editor.getElement()).data('mergetags')){ // if jQuery && datafields attribute
-            this.mergetags = jQuery(editor.getElement()).data('mergetags'); // get mergetags from data-attribute
-        } else { // else: get mergetags from general config
-            this.mergetags = editor.getParam('mergetags',[]);
-        }
-
-        // duplicate tag & label to text & value for tinyMCE dropdown
-        var curOptHolder = this.mergetagDropdownItems;
-        for(var i=0; i<this.mergetags.length; i++) {
-            // insert menus if defined...
-            if(this.mergetags[i].menu){
-                this.mergetagDropdownItems.push({
-                    text: this.mergetags[i].label,
-                    disabled: this.mergetags[i].disabled,
-                    'menu': [],
-                });
-                curOptHolder = this.mergetagDropdownItems[ this.mergetagDropdownItems.length -1 ].menu;
-                continue;
-            }
-            // insert regular items
-            curOptHolder.push({
-                text: (this.mergetags[i].label ? this.mergetags[i].label : this.mergetags[i].tag),
-                value: this.mergetags[i].tag ? this.mergetags[i].tag : '',
-                disabled: this.mergetags[i].disabled,
-            });
-        }
-
-    },
-
-};
-
-//
-// TinyMCE plugin definitions
-//
-(function() {
-    if (typeof tinymce !== 'undefined') {
-
-        //
-        // TinyMCE~3 definition (SS3 version)
-        //
-        if(tinymce.majorVersion < 4){
-
-            tinymce.create('tinymce.plugins.mergetags', {
-                getInfo : function() {
-                    return mergetags_editorplugin.info;
-                },
-                init : function(editor, url) {
-                    // init the 'core'
-                    mergetags_editorplugin.init(editor);
-                },
-                createControl : function (n, cm) {
-                    if (n == 'mergetags') {
-                        var mergetags_drd = cm.createListBox('mergetags', {
-                            title: 'Merge tags',
-                            onselect: function (value) {
-                                tinyMCE.activeEditor.selection.setContent(value);
-                            }
-                        });
-                        // insert options
-                        for (var i in mergetags_editorplugin.mergetagDropdownItems) {
-                            mergetags_drd.add(mergetags_editorplugin.mergetags[i].label, mergetags_editorplugin.mergetags[i].tag);
-                        }
-                        return mergetags_drd;
-                    }
-                    return null;
-                },
-            });
-            // Adds the plugin class to the list of available TinyMCE plugins
-            tinymce.PluginManager.add("mergetags", tinymce.plugins.mergetags);
-
-        }
-        //
-        // TinyMCE 4+ definition (front-end/newest version)
-        //
-        else {
-
-            tinymce.PluginManager.add('mergetags', function(editor, url) {
-
-                // init the 'core'
-                mergetags_editorplugin.init(editor);
-
-                editor.addButton('mergetags', {
-                    text: 'Merge tags',
-                    type: 'listbox',
-                    values: mergetags_editorplugin.mergetagDropdownItems,
-                    onselect: function (e) {
-                        tinyMCE.activeEditor.selection.setContent(e.control.settings.value);
-                    }
-                });
-
-            });
-
-        }
+(function () {
+    if (typeof tinymce === 'undefined') {
+        return;
     }
+
+    // helper: accept an array, or an object of entries (a PHP array with non-sequential keys becomes a JSON object)
+    function asList(value) {
+        if (Array.isArray(value)) {
+            return value;
+        }
+        if (value && typeof value === 'object') {
+            return Object.keys(value).map(function (key) { return value[key]; });
+        }
+        return [];
+    }
+
+    tinymce.PluginManager.add('mergetags', function (editor) {
+
+        // Register the 'mergetags' option (TinyMCE 6 only returns registered options)
+        if (editor.options && !editor.options.isRegistered('mergetags')) {
+            editor.options.register('mergetags', {
+                processor: function (value) { return { valid: true, value: asList(value) }; },
+                default: []
+            });
+        }
+
+        // Get mergetags: from the data-mergetags attribute if present (and valid JSON), else from the editor config
+        var mergetags = null;
+        var element = editor.getElement();
+        var raw = element && element.getAttribute ? element.getAttribute('data-mergetags') : null;
+        if (raw) {
+            try {
+                mergetags = JSON.parse(raw);
+            } catch (err) {
+                mergetags = null;
+            }
+        }
+        if (!mergetags) {
+            mergetags = editor.options ? editor.options.get('mergetags') : editor.getParam('mergetags', []);
+        }
+        mergetags = asList(mergetags);
+
+        function menuItem(mergetag) {
+            var tag = mergetag.tag ? String(mergetag.tag) : '';
+            return {
+                type: 'menuitem',
+                text: mergetag.label ? String(mergetag.label) : tag,
+                enabled: !mergetag.disabled,
+                onAction: function () {
+                    // the tag is inserted as text: a '<' in it must not become markup
+                    editor.insertContent(editor.dom.encode(tag));
+                }
+            };
+        }
+
+        // Build the menu: regular items, and sub-menus collecting the items that follow a 'menu' entry
+        function buildItems() {
+            var items = [];
+            var current = items;
+            mergetags.forEach(function (mergetag) {
+                if (!mergetag) {
+                    return;
+                }
+                // insert menus if defined...
+                if (mergetag.menu) {
+                    var children = [];
+                    items.push({
+                        type: 'nestedmenuitem',
+                        text: mergetag.label ? String(mergetag.label) : '',
+                        enabled: !mergetag.disabled,
+                        getSubmenuItems: function () { return children; }
+                    });
+                    current = children;
+                    return;
+                }
+                // insert regular items
+                current.push(menuItem(mergetag));
+            });
+            return items;
+        }
+
+        editor.ui.registry.addMenuButton('mergetags', {
+            text: editor.translate('Merge tags'),
+            tooltip: editor.translate('Insert a merge tag'),
+            fetch: function (callback) {
+                callback(buildItems());
+            }
+        });
+
+        return {
+            getMetadata: function () {
+                return {
+                    name: 'Mergetags',
+                    url: 'https://github.com/restruct/silverstripe-editor-datafields'
+                };
+            }
+        };
+    });
 
 })();

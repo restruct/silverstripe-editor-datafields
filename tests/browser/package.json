@@ -1,0 +1,14 @@
+{
+  "name": "editor-datafields-browser-tests",
+  "private": true,
+  "description": "Playwright browser tests for restruct/silverstripe-editor-datafields. Run against hosts given in BROWSER_TARGET_URLS (see playwright.config.ts).",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
