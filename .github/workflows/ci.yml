@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'v[0-9]*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # The 1.x line serves Silverstripe 4, which is past end of life: every framework 4 and cms 4 release is
+  # under a Composer security advisory, so a host project cannot be installed without lifting advisory
+  # blocking, which this CI does not do. This line is therefore checked for syntax only.
+  lint:
+    name: Lint PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.1', '8.3']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Syntax check every PHP file
+        run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+      - name: composer.json is valid
+        run: composer validate --strict --no-check-lock
+
+  js:
+    name: JS (parse)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Parse every plugin script
+        # No build step: the files in client/js are what browsers get, so they must parse as-is
+        run: |
+          for f in client/js/*.js; do
+            node --check "$f" || exit 1
+          done

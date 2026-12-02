@@ -1,21 +1,31 @@
 {
     "name": "restruct/silverstripe-editor-datafields",
     "type": "silverstripe-vendormodule",
-    "description": "TinyMCE plugin to have placeholder contents in HTMLEditor which can be live-update based on external data (static/live, eg dropdowns with options)",
+    "description": "TinyMCE plugin for placeholder data fields in the HTML editor, stored as template tags and live-updated from static or form-driven values",
     "keywords": [
         "silverstripe",
+        "silverstripe-module",
+        "silverstripe-cms",
         "tinymce",
-        "placeholders"
+        "placeholders",
+        "mergetags"
     ],
-    "license": "MIT License",
+    "license": "MIT",
     "authors": [
         {
-            "name": "Restruct web & apps",
+            "name": "Restruct",
             "email": "dev@restruct.nl",
-            "homepage": "http://restruct.nl"
+            "homepage": "https://restruct.nl"
+        }
+    ],
+    "funding": [
+        {
+            "type": "github",
+            "url": "https://github.com/sponsors/restruct"
         }
     ],
     "require": {
+        "php": "^7.4 || ^8.0",
         "silverstripe/vendor-plugin": "^1",
         "silverstripe/framework": "^4"
     },

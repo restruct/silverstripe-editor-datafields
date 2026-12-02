@@ -36,10 +36,26 @@ class HTMLEditorConfigHelper extends TinyMCEConfig
         return $newconf;
     }
 
+    /**
+     * URL of one of this module's TinyMCE plugin scripts ('datafields' or 'mergetags'), as exposed by
+     * silverstripe/vendor-plugin (eg /_resources/vendor/restruct/silverstripe-editor-datafields/client/js/datafields.js).
+     *
+     * Use it when initialising TinyMCE yourself (eg in a front-end form), as the plugin's entry in TinyMCE's
+     * external_plugins option. Listing 'datafields' in plugins alone makes TinyMCE look for
+     * plugins/datafields/plugin.min.js next to its own files, which does not exist.
+     *
+     * @param string $plugin 'datafields' or 'mergetags'
+     * @return string
+     */
+    public static function plugin_url($plugin = 'datafields')
+    {
+        return ModuleResourceLoader::singleton()
+            ->resolveURL('restruct/silverstripe-editor-datafields:client/js/' . $plugin . '.js');
+    }
+
     public static function apply_datafields_base($configName)
     {
-        $jsUrl = ModuleResourceLoader::singleton()
-            ->resolveURL('restruct/silverstripe-editor-datafields:/client/js/datafields.js');
+        $jsUrl = self::plugin_url('datafields');
         HtmlEditorConfig::get($configName)
             ->enablePlugins(
                 array(
@@ -52,8 +68,7 @@ class HTMLEditorConfigHelper extends TinyMCEConfig
 
     public static function apply_mergetags_base($configName)
     {
-        $jsUrl = ModuleResourceLoader::singleton()
-            ->resolveURL('restruct/silverstripe-editor-datafields:/client/js/mergetags.js');
+        $jsUrl = self::plugin_url('mergetags');
         HtmlEditorConfig::get($configName)
             ->enablePlugins(
                 array(
