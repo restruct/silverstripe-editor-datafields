@@ -120,6 +120,9 @@ jobs:
           # (patched -pN tags) and the advisory feed that matches them, in this order: forks, feed, Packagist
           # without the forked names, no default Packagist. Same setup as the restruct/silverstripe-mfa README.
           # Advisory blocking itself stays on.
+          # no-api: Composer reads the forks with git instead of the GitHub API. Through the API it makes
+          # two requests per tag (some 2,800 for the five forks), which exceeds the hourly limit of the
+          # workflow token once SS5 legs run in parallel ("Could not authenticate against github.com").
           if [ "${{ matrix.ss }}" = "5.4" ]; then
             php -r '
               $f = "composer.json";
@@ -127,7 +130,7 @@ jobs:
               $forks = ["framework", "versioned", "assets", "userforms", "mfa"];
               $repos = $j["repositories"];
               foreach ($forks as $name) {
-                  $repos[] = ["type" => "vcs", "url" => "https://github.com/restruct/silverstripe-$name", "only" => ["silverstripe/$name"]];
+                  $repos[] = ["type" => "vcs", "url" => "https://github.com/restruct/silverstripe-$name", "only" => ["silverstripe/$name"], "no-api" => true];
               }
               $repos[] = ["type" => "composer", "url" => "https://restruct.github.io/ss5-advisories"];
               $repos[] = ["type" => "composer", "url" => "https://repo.packagist.org",
@@ -267,6 +270,9 @@ jobs:
           }
           JSON
           cd app-host
+          # no-api: Composer reads the forks with git instead of the GitHub API. Through the API it makes
+          # two requests per tag (some 2,800 for the five forks), which exceeds the hourly limit of the
+          # workflow token once SS5 legs run in parallel ("Could not authenticate against github.com").
           if [ "${{ matrix.ss }}" = "5.4" ]; then
             php -r '
               $f = "composer.json";
@@ -274,7 +280,7 @@ jobs:
               $forks = ["framework", "versioned", "assets", "userforms", "mfa"];
               $repos = $j["repositories"];
               foreach ($forks as $name) {
-                  $repos[] = ["type" => "vcs", "url" => "https://github.com/restruct/silverstripe-$name", "only" => ["silverstripe/$name"]];
+                  $repos[] = ["type" => "vcs", "url" => "https://github.com/restruct/silverstripe-$name", "only" => ["silverstripe/$name"], "no-api" => true];
               }
               $repos[] = ["type" => "composer", "url" => "https://restruct.github.io/ss5-advisories"];
               $repos[] = ["type" => "composer", "url" => "https://repo.packagist.org",
