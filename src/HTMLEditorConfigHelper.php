@@ -50,7 +50,8 @@ class HTMLEditorConfigHelper
         do {
             if ($class->hasProperty($propertyName)) {
                 $property = $class->getProperty($propertyName);
-                $property->setAccessible(true);
+                # setAccessible() is a no-op since PHP 8.1 (reflection reaches non-public members without it) and deprecated in PHP 8.5.
+                // $property->setAccessible(true);
                 return $property->getValue($config);
             }
         } while ($class = $class->getParentClass());

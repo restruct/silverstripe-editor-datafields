@@ -4,6 +4,15 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the module uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html), independent of Silverstripe's own version numbers.
 
+## [2.0.1] - 2026-12-13
+
+### Fixed
+
+- **PHP 8.5: no more `setAccessible()` deprecation from `HTMLEditorConfigHelper::duplicate_config()`.**
+  `ReflectionProperty::setAccessible()` has had no effect since PHP 8.1 and is deprecated in PHP 8.5;
+  the call is commented out (2.x requires PHP ^8.1; the 1.x line has no such call). CI now has a
+  PHP 8.5 leg on Silverstripe 6 that fails on any PHP deprecation.
+
 ## [2.0.0] - 2026-12-02
 
 Silverstripe 5.4 and 6 (TinyMCE 6). Silverstripe 4 stays on 1.x, branch `v1`.
@@ -68,5 +77,6 @@ First tagged release: the Silverstripe 4 line (TinyMCE 4), maintained on branch 
   (earlier plugin versions, not loaded anywhere) and `client/css/shortcodable.css` (only referenced
   from the removed script, pointing at an image that does not exist).
 
+[2.0.1]: https://github.com/restruct/silverstripe-editor-datafields/compare/2.0.0...2.0.1
 [2.0.0]: https://github.com/restruct/silverstripe-editor-datafields/compare/1.0.0...2.0.0
 [1.0.0]: https://github.com/restruct/silverstripe-editor-datafields/releases/tag/1.0.0
